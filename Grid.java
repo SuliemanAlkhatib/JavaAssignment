@@ -89,22 +89,33 @@ public class Grid {
             System.out.println("At least one station is needed");
             return;
         }
-        int blocks =(int) Math.ceil(sites.size()/staCount);
+        int blocks = (int) Math.ceil(sites.size()/(double)staCount);
         List<List<Integer>> assignedBlocks = new ArrayList<>();
         for(int i=0;i<staCount;i++){
             assignedBlocks.add(new ArrayList<>());
         }
         findBlocks(0, assignedBlocks, blocks, 0, 0);
         for(List<Integer> l:bestAss){
+            int center_index = -1;
+            double least_distance = Double.MAX_VALUE;
             for(int i=0;i<l.size();i++){
-            int x = l.get(i);
-            for(int k:l){
-                if(k!=x){
-                    distance(sites.get(x), sites.get(k));
-                }
+                 int x = l.get(i);
+                 double tmp = 0;
+                 for(int k:l){
+                     if(k!=x){
+                         tmp += distance(sites.get(x), sites.get(k));
+                     }
+                 }
+                 if(tmp<least_distance){
+                     center_index = x;
+                 }
             }
-          }
+            if(center_index!=-1){
+                this.stations.add(new Rescue(sites.get(center_index).x,sites.get(center_index).y,0
+            ));
+            }
         }
+        
     }
     void disDQ(int staCount){
         
