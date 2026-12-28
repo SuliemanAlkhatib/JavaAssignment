@@ -6,7 +6,7 @@ public class Grid {
     public List<Rescue> stations;
     
     double bestAvg = Double.MAX_VALUE;
-    int[][] bestAss;
+    List<List<Integer>> bestAss;
     int n = 200;
     Grid(int n){
         this.n = n;
@@ -17,31 +17,31 @@ public class Grid {
         sites = new ArrayList<>();
         stations = new ArrayList<>();
     }
-    static double distance(Metropolitano c,int x,int y){
-        return Math.sqrt(Math.pow(c.x+x,2)+Math.pow(c.y+y,2));
+    static double distance(Metropolitano c,Metropolitano v){
+        return Math.sqrt(Math.pow(c.x+v.x,2)+Math.pow(c.y+v.y,2));
     }
-    void findBlocks(int siteIndex,int[][] assignedBlocks,int nPr,int block,int housen){
+    void findBlocks(int siteIndex,List<List<Integer>> assignedBlocks,int nPr,int block,int housen){
         if(siteIndex==sites.size()){
             long ssum = 0;
             int js = 0;
-            for(int i=0;i<assignedBlocks.length;i++){
+            for(int i=0;i<assignedBlocks.size();i++){
                 
-                int east = sites.get(assignedBlocks[i][0]).x;
-                int west = sites.get(assignedBlocks[i][0]).x;
-                int north = sites.get(assignedBlocks[i][0]).y;
-                int south = sites.get(assignedBlocks[i][0]).y;
-                for(int j=0;j<assignedBlocks[i].length;j++){
-                    if(sites.get(assignedBlocks[i][j]).x<west){
-                        west = sites.get(assignedBlocks[i][j]).x;
+                int east = sites.get(assignedBlocks.get(i).get(0)).x;
+                int west = sites.get(assignedBlocks.get(i).get(0)).x;
+                int north = sites.get(assignedBlocks.get(i).get(0)).y;
+                int south = sites.get(assignedBlocks.get(i).get(0)).y;
+                for(int j=0;j<assignedBlocks.get(i).size();j++){
+                    if(sites.get(assignedBlocks.get(i).get(j)).x<west){
+                        west = sites.get(assignedBlocks.get(i).get(j)).x;
                     }
-                    else if(sites.get(assignedBlocks[i][j]).x>east){
-                        east= sites.get(assignedBlocks[i][j]).x;
+                    else if(sites.get(assignedBlocks.get(i).get(j)).x>east){
+                        east= sites.get(assignedBlocks.get(i).get(j)).x;
                     }
-                    if(sites.get(assignedBlocks[i][j]).y>north){
-                        north = sites.get(assignedBlocks[i][j]).y;
+                    if(sites.get(assignedBlocks.get(i).get(j)).y>north){
+                        north = sites.get(assignedBlocks.get(i).get(j)).y;
                     }
-                    if(sites.get(assignedBlocks[i][j]).y<south){
-                        south = sites.get(assignedBlocks[i][j]).y;
+                    if(sites.get(assignedBlocks.get(i).get(j)).y<south){
+                        south = sites.get(assignedBlocks.get(i).get(j)).y;
                     }
                 }
                 long space = (east-west)*(north-south);
@@ -49,23 +49,29 @@ public class Grid {
                 js++;
             }
             double avg = ssum/js;
-            if(avg>bestAvg){
+            if(avg<bestAvg){
                 bestAvg = avg;
-                bestAss = assignedBlocks;
+                bestAss = new ArrayList<>();
+                for(List<Integer> i :assignedBlocks){
+                    bestAss.add(new ArrayList<>(i));
+                }
             }
             return;
         }
         for(int i=0;i<sites.size();i++){
             boolean available = true;
-            for(int j=0;j<assignedBlocks.length;j++){
-                for(int k=0;k<assignedBlocks[j].length;k++){
-                    if(i==assignedBlocks[j][k]){
+            for(int j=0;j<assignedBlocks.size();j++){
+                for(int k=0;k<assignedBlocks.get(j).size();k++){
+                    if(i==assignedBlocks.get(j).get(k)){
                         available = false;
                     }
                 }
             }
             if(!available) continue;
-            assignedBlocks[block][housen] = i;
+            assignedBlocks.get(block).add(housen,i);
+            int tmp = 0;
+            tmp = housen;
+            int blockTmp = block;
             if(housen+1==nPr){
                 housen = 0;
                 block++;
@@ -73,21 +79,31 @@ public class Grid {
                 housen++;
             }
             findBlocks(siteIndex+1,assignedBlocks,nPr,block,housen);
+            housen = tmp;
+            block = blockTmp;
+            assignedBlocks.get(blockTmp).remove(tmp);
         }
     }
     void disBF(int staCount){
-        float bestAvg = n*n;
-        List<Metropolitano> copy = List.copyOf(sites);
-        for(int i=0;i<n;i++){
-            for(int j=0;j<n;j++){
-                int citiesPerStat = sites.size()/staCount;
-                Map<Metropolitano,Double> distances = new HashMap<>();
-                for(Metropolitano c:copy){
-                    distances.put(c,distance(c, i, j));
+        if(staCount<1) {
+            System.out.println("At least one station is needed");
+            return;
+        }
+        int blocks =(int) Math.ceil(sites.size()/staCount);
+        List<List<Integer>> assignedBlocks = new ArrayList<>();
+        for(int i=0;i<staCount;i++){
+            assignedBlocks.add(new ArrayList<>());
+        }
+        findBlocks(0, assignedBlocks, blocks, 0, 0);
+        for(List<Integer> l:bestAss){
+            for(int i=0;i<l.size();i++){
+            int x = l.get(i);
+            for(int k:l){
+                if(k!=x){
+                    distance(sites.get(x), sites.get(k));
                 }
-
-
             }
+          }
         }
     }
     void disDQ(int staCount){
