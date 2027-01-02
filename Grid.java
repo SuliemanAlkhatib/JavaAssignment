@@ -18,7 +18,7 @@ public class Grid {
         stations = new ArrayList<>();
     }
     static double distance(Metropolitano c,Metropolitano v){
-        return Math.sqrt(Math.pow(c.x+v.x,2)+Math.pow(c.y+v.y,2));
+        return Math.sqrt(Math.pow(c.x-v.x,2)+Math.pow(c.y-v.y,2));
     }
     void findBlocks(int siteIndex,List<List<Integer>> assignedBlocks,int nPr,int block,int housen){
         if(siteIndex==sites.size()){
@@ -98,7 +98,9 @@ public class Grid {
         for(List<Integer> l:bestAss){
             int center_index = -1;
             double least_distance = Double.MAX_VALUE;
+
             for(int i=0;i<l.size();i++){
+
                  int x = l.get(i);
                  double tmp = 0;
                  for(int k:l){
@@ -111,13 +113,55 @@ public class Grid {
                  }
             }
             if(center_index!=-1){
-                this.stations.add(new Rescue(sites.get(center_index).x,sites.get(center_index).y,0
-            ));
+                Rescue r = new Rescue(sites.get(center_index).x,sites.get(center_index).y);
+                for(int i=0;i<l.size();i++){
+                    r.sites.add(sites.get(i));
+                }
+                this.stations.add(r);
             }
         }
-        
     }
-    void disDQ(int staCount){
-        
+    void dqBlocks(int housesLeft,List<Metropolitano> copy){
+        if(housesLeft==0) return;
+        List<Metropolitano> tmp = new ArrayList<>(Math.min(3,housesLeft));
+        for(int i=0;i<Math.min(3,housesLeft);i++){
+            tmp.add(i,copy.get(i));
+        }
+        Metropolitano sta = tmp.get(0);
+        if(housesLeft>1){
+        for(Metropolitano c:copy){
+            if(!c.equals(sta)){
+                for(Metropolitano v:tmp){
+                    if(distance(sta, v)>distance(sta, c)){
+                        v = c;
+                    }
+                }
+            }
+        }
+        Rescue r = new Rescue(sta.x,sta.y);
+        for(Metropolitano c:tmp){
+            r.sites.add(c);
+            copy.remove(c);
+        }
+            this.stations.add(r);
+            dqBlocks(housesLeft-tmp.size(), copy);
+        }else{
+            Rescue r = new Rescue(sta.x,sta.y);
+            r.sites.add(sta);
+            this.stations.add(r);
+        }
+    }
+    void disDQ(){
+        List<Metropolitano> copy = new ArrayList<>();
+        for(Metropolitano c:sites){
+            copy.add(c);
+        }
+        dqBlocks(copy.size(), copy);
+        for(Rescue r:stations){
+            for(Metropolitano c:r.sites){
+                System.out.print(c.x+" "+c.y+" ");
+            }
+            System.out.println();
+        }
     }
 }

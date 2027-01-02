@@ -6,6 +6,6 @@ public class Main{
         m.sites.add(new City(10,30,100000));
         m.sites.add(new City(100,140,100000));
         m.sites.add(new City(0,110,100000));
-        m.disBF(2);
+        m.disDQ();
     }
 }
