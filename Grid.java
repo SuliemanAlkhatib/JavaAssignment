@@ -114,11 +114,14 @@ public class Grid {
             }
             if(center_index!=-1){
                 Rescue r = new Rescue(sites.get(center_index).x,sites.get(center_index).y);
-                for(int i=0;i<l.size();i++){
+                r.sites.add(sites.get(center_index));
+                for(int i:l){
+                    if(i==center_index) continue;
                     r.sites.add(sites.get(i));
                 }
                 this.stations.add(r);
             }
+            System.out.println(sites.get(center_index).x+" "+sites.get(center_index).y);
         }
     }
     void dqBlocks(int housesLeft,List<Metropolitano> copy){
@@ -160,6 +163,39 @@ public class Grid {
         for(Rescue r:stations){
             for(Metropolitano c:r.sites){
                 System.out.print(c.x+" "+c.y+" ");
+            }
+            System.out.println();
+        }
+    }
+    double findPath(Rescue c,double min,int depth,List<Integer> p){
+        if(depth == c.sites.size()) {
+            double dist = 0;
+            for(int i=1;i<depth;i++){
+                dist += distance(c.sites.get(p.get(i)),c.sites.get(p.get(i-1)));
+            }
+            if(dist<min){
+                c.path = List.copyOf(p);
+            }
+            return Math.min(dist,min); 
+        }
+        double minimum = min;
+        for(int i=0;i<c.sites.size();i++){
+            if(!p.contains(i)){
+                p.add(i);
+                minimum = Math.min(findPath(c,minimum,depth+1,p),minimum);
+                p.remove(Integer.valueOf(i));
+            }
+        }
+        return minimum;
+    }
+
+    void path(){
+        for(Rescue r:stations){
+            List<Integer> p = new ArrayList<>();
+            p.add(0);
+            System.out.println(findPath(r,Double.MAX_VALUE,1,p));
+            for(int i:r.path){
+                System.out.print(r.sites.get(i).x+" "+r.sites.get(i).y+" ");
             }
             System.out.println();
         }

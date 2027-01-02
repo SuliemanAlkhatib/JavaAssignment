@@ -3,6 +3,7 @@ import java.util.*;
 public class Rescue {
     int x;
     int y;
+    List<Integer> path = new ArrayList<>();
     List<Metropolitano> sites = new ArrayList<>();
     int ambulance;
     int gas;
